@@ -38,6 +38,19 @@ button {
   cursor: grabbing;
 }
 
+/* 平面 */
+h2 {
+  font-size: 16px;
+  margin: 24px 0 8px;
+}
+
+#flat {
+  display: block;
+  width: 480px;
+  max-width: 100%;
+  height: auto;
+}
+
 /* 操作 */
 .ctrl {
   flex: 1;

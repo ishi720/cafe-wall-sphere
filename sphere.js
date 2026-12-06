@@ -112,7 +112,39 @@ function renderSphere(image, view, pattern, colors) {
   }
 }
 
+/**
+ * 平面のカフェウォール模様を描いた画像を作る
+ * 球と同じ getPart を使い、下の段から順に並べる
+ * @param {ImageData} image 描き込む画像
+ * @param {number} tilesAcross 横に並べるタイルの数
+ * @param {Pattern} pattern 模様の設定
+ * @param {Rgb[]} colors タイル1・タイル2・目地の色
+ */
+function renderFlat(image, tilesAcross, pattern, colors) {
+  const { width, height, data } = image;
+  // タイルが正方形になるように、1段の高さをタイルの幅にそろえる
+  const tileSize = width / tilesAcross;
+
+  for (let py = 0; py < height; py++) {
+    // 下から数えて何段目か（段の数より先は、また0段目から繰り返す）
+    const band = ((height - 1 - py) / tileSize) % pattern.rows;
+    // 段の位置を、球と同じ緯度に直す
+    const lat = (band / pattern.rows) * Math.PI - Math.PI / 2;
+
+    for (let px = 0; px < width; px++) {
+      // タイルの位置を、球と同じ経度に直す
+      const lon = ((px / tileSize) / pattern.cols) * 2 * Math.PI;
+      const color = colors[getPart(lat, lon, pattern)];
+      const i = (py * width + px) * 4;
+      data[i] = color[0];
+      data[i + 1] = color[1];
+      data[i + 2] = color[2];
+      data[i + 3] = 255;
+    }
+  }
+}
+
 // Node.jsからも読み込めるようにする
 if (typeof module !== 'undefined') {
-  module.exports = { TILE1, TILE2, MORTAR, hexToRgb, getPart, renderSphere };
+  module.exports = { TILE1, TILE2, MORTAR, hexToRgb, getPart, renderSphere, renderFlat };
 }

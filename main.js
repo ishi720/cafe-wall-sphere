@@ -10,9 +10,16 @@
   /** 色の初期値 */
   const DEFAULT_COLORS = { color1: '#141414', color2: '#f0f0f0', color3: '#808080' };
 
+  /** 平面で横に並べるタイルの数 */
+  const FLAT_TILES = 12;
+
   const canvas = $('sphere');
   const ctx = canvas.getContext('2d');
   const image = ctx.createImageData(canvas.width, canvas.height);
+
+  const flatCanvas = $('flat');
+  const flatCtx = flatCanvas.getContext('2d');
+  const flatImage = flatCtx.createImageData(flatCanvas.width, flatCanvas.height);
 
   // 球の向き
   const view = { spin: 0, tilt: (20 * Math.PI) / 180 };
@@ -22,9 +29,10 @@
   let lastTime = performance.now();
 
   /**
-   * 今の設定で球を描く
+   * 画面の入力から、模様の設定と色を読み取る
+   * @returns {{pattern: Pattern, colors: Rgb[]}}
    */
-  function draw() {
+  function readSettings() {
     const pattern = {
       rows: Number($('rows').value),
       cols: COLS,
@@ -32,9 +40,26 @@
       mortar: Number($('mortar').value),
     };
     const colors = [$('color1').value, $('color2').value, $('color3').value].map(hexToRgb);
+    return { pattern, colors };
+  }
 
+  /**
+   * 今の設定で球を描く
+   */
+  function draw() {
+    const { pattern, colors } = readSettings();
     renderSphere(image, view, pattern, colors);
     ctx.putImageData(image, 0, 0);
+  }
+
+  /**
+   * 今の設定で、球と平面の両方を描く
+   */
+  function drawAll() {
+    draw();
+    const { pattern, colors } = readSettings();
+    renderFlat(flatImage, FLAT_TILES, pattern, colors);
+    flatCtx.putImageData(flatImage, 0, 0);
   }
 
   /**
@@ -105,7 +130,7 @@
     for (const [id, value] of Object.entries(DEFAULT_COLORS)) {
       $(id).value = value;
     }
-    draw();
+    drawAll();
   }
 
   // スライダーを動かしたら、数値の表示を更新して描き直す
@@ -117,12 +142,12 @@
   for (const [id, format] of sliders) {
     $(id).addEventListener('input', (e) => {
       $(`${id}Out`).textContent = format(e.target.value);
-      draw();
+      drawAll();
     });
   }
 
   for (const id of Object.keys(DEFAULT_COLORS)) {
-    $(id).addEventListener('input', draw);
+    $(id).addEventListener('input', drawAll);
   }
 
   canvas.addEventListener('pointerdown', startDrag);
@@ -132,5 +157,5 @@
   $('spin').addEventListener('click', toggleSpin);
   $('resetColor').addEventListener('click', resetColors);
 
-  draw();
+  drawAll();
 }
