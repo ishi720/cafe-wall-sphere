@@ -1,0 +1,12 @@
+{
+  "name": "cafe-wall-sphere",
+  "version": "1.0.0",
+  "description": "カフェウォール錯視の模様を球に巻きつけて、ブラウザで回しながら見られるようにしたもの",
+  "main": "sphere.js",
+  "keywords": [
+    "illusion",
+    "canvas"
+  ],
+  "author": "ishi720",
+  "license": "MIT"
+}
